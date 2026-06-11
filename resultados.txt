@@ -1,0 +1,172 @@
+1 FOI IMPLEMENTADA A INFERÊNCIA OPTIMIZADA DO MODELO PARA OBTER MELHORIAS SEM PRECISAR RETREINAR
+
+AC = alta confiança
+SP = sem pessoa
+PFMNC = poucos frames, modelo não classificou
+
+DATASET MENDELEY:
+
+* FURTOS
+
+vídeo 11: roubo claro AC.
+vídeo 12: falsos positivos, falsos negativos. Furtos acertados AC, furtos classificados como normais com confiança média e poucas altas.
+vídeo 13: furto claro AC.
+vídeo 14: furto claro AC.
+vídeo 15: furto claro AC.
+
+* NORMAIS
+
+vídeo 11: normal AC.
+vídeo 12: inicialmente classificado como normal com confiança entre 50% e 65% depois como furto com confiança de 65$ a 70%
+vídeo 13: SP (correto).
+vídeo 14: erroneamente detectou furto quando a pessoa pegou num objeto. Em alguns momentos detectou normal (correto).
+vídeo 15: alternando entre furto e normal.
+vídeo 16: erroneamente classificou como furto (homem tem mochila).
+vídeo 17: acertou dizendo normal e SP, mas num segundo retornou furto.
+
+
+VÍDEO FEITOS POR MIM E O DEODATHO (MEU COLEGA)
+
+* NORMAIS
+
+vídeo 1: PFMNC.
+vídeo 2: correto, normal AC (sentado).
+vídeo 3: erroneamente detectou furto AC (pessoa sentada)
+vídeo 4: PFMNC.
+vídeo 5: SP
+vídeo 6: normal AC (acertou).
+vídeo 7: normal AC (acertou).
+
+* FURTOS
+
+vídeo: erroneamente normal AC, vídeo muito curto.
+vídeo 1: acertou no momento normal e em SP, errou ao classificar momento normal como furto, não detectou o furto.
+vídeo 2: classificações aleatórias.
+vídeo 3: detectou furto e normal bem e também acertou em sem pessoa.
+vídeo 4: detectou o furto AC.
+vídeo 5: SP certo, normais certo, furto, certo e alguns furtos erroneamente.
+vídeo 9: SP e normal correto, furto errado por uns segundos e furto verdadeiro detectado.
+vídeo 10: furto bem detectado.
+vídeo 11: furto errado e furto certo.
+vídeo 12: furto corretamente detectado.
+
+
+Obs.: o modelo realmente aprendeu alguns padrões, as técnicas para usar melhor o modelo sem precisar retreinar funcionaram já que sem essas técnicas o modelo funcionava simplesmente de forma horrível.
+
+A COISA MAIS IMPORTANTE ALCANÇADA: O MODELO GENERALIZA MUITO BEM, FUNCIONA MELHOR NOS NOSSOS VÍDEOS DOQUE NOS DO DATASET COM QUE FOI TREINADO.
+
+CONCLUSÃO FINAL: O MODELO AINDA NÃO ESTÁ BOM!
+
+O GRANDE DANIEL TANGUILA, PORRA!
+
+
+
+
+
+2 USANDO O THRESHOLD ÓPTIMO CALCULADO DE 0.76
+
+DATASET MENDELEY:
+
+* FURTOS
+
+vídeo 11: roubo claro AC
+vídeo 12: furto detectado com confiança média e alta, mas em alguns momentos classificou como normal e AC.
+vídeo 13: furto detectado, mas o momento normal também foi classificado como furto.
+vídeo 14: furto claro AC.
+vídeo 15: furto claro AC.
+
+* NORMAIS
+
+vídeo 11: normal AC.
+vídeo 12: erroneamente furto, pessoa sentada.
+vídeo 13: SP.
+vídeo 14: furto AC.
+vídeo 15: erroneamente alternando entre furto e normal.
+
+
+VÍDEO FEITOS POR MIM E O DEODATHO (MEU COLEGA)
+
+* NORMAIS
+
+vídeo 1: demasiado curto.
+vídeo 2: normal AC.
+vídeo 3: erroneamente furto AC, pessoa sentada.
+vídeo 4: demasiado curto.
+vídeo 5: SP.
+vídeo 6: normal AC.
+vídeo 7: normal AC.
+
+* FURTOS
+
+vídeo 1: normal e SP certos, não detectou o furto e houveram furtos falsos.
+vídeo 2: aleatório.
+vídeo 3: furto certo, momento normal certo, SP certo.
+vídeo 4: só detectou o furto por alguns segundos.
+vídeo 5: detectou o furto, mas houveram aleatoriedades.
+
+
+
+
+3 NOVO MODELO. USA TRONCO E MEMBROS SUPERIORES. SEM OPTIMIZAÇÃO (POR AGORA).
+AS ANOTAÇÕES DO OUTRO MODELO SEM OPTIMIZAÇÃO FORAM TÃO MÁS QUE NEM APONTEI, AS QUE ENVIEI AO MEU COLEGA DEODATHO FORAM DO MODELO ANTIGO COM OPTIMIZAÇÃO NA INFERÊNCIA
+
+DATASET MENDELEY
+
+* FURTOS
+
+vídeo 11: furto detectado AC.
+vídeo 12: furto detectado AC.
+vídeo 13: furto detectado e alguns falsos normais.
+vídeo 14: furto detectado.
+vídeo 15: furto detectado AC.
+
+* NORMAIS
+
+vídeo 11: normal AC, erroneamente furto por 1s.
+vídeo 12: inicialmente normal mas depois classificado como furto. Antes achei que o fosse a pessoa estar sentada mas agora que vejo bem, esta pessoa está distante da câmera
+parece que todos os seus pontos estão mais próximos, mas mesmo com a pessoa quase imóvel a classificação é "furto". A solução seria uma nova optimização na inferência:
+classificar como normal se a pessoa estiver imóvel ou quase imóvel.
+vídeo 13: SP, foi corretamente classificado como normal enquanto não implementei o optimizador que classificaria como SP.
+vídeo 14: erroneamente furto no início, normal depois. A pessoa pegou e largou 3 objetos, no primeiro a pessoa foi classificada como ladrão.
+vídeo 15: primeiros segundos erroneamente furto, no resto acertou dizendo normal mesmo com a pessoa pegando em vários objetos.
+vídeo 16: nesse vídeo afinal há um furto e o modelo detectou mesmo o vídeo estando na pasta dos normais. A pessoa tem mochila e pega vários objetos mas coloca apenas
+1 no bolso. O modelo ainda teve alguns falsos positivos nesse vídeo, mas fez um grande marco vendo um crime que nem eu vi.
+vídeo 17: por uns segundos classificou erroneamente como furto, no resto acertou como normal. No furto foi semelhante ao vídeo 12 dos normais do dataset MENDELEY:
+a pessoa estava distante e parecia que os seus pontos estavam mais perto uns dos outros.
+
+
+VÍDEO FEITOS POR MIM E O DEODATHO (MEU COLEGA)
+
+* NORMAIS
+
+vídeo 1: PFMNC.
+vídeo 2: normal (acertou).
+vídeo 3: normal. Este foi o primeiro modelo a acertar nesse vídeo.
+vídeo 4: PFMNC.
+vídeo 5: SP foi corretamente classificado como normal.
+vídeo 6: curto demais.
+vídeo 7: normal AC.
+
+* FURTOS
+
+vídeo 1: PFMNC.
+vídeo 2: 0,5 segundos de furto (errado). Furto detectado, momentos normais certos.
+vídeo 3: furto detectado AC, normais bem classificados.
+vídeo 4: furto não detectado.
+vídeo 5: furto detectado AC.
+vídeo 6: 0.5 segundos de furto (errado), furtos detectados AC.
+vídeo 7: furtos detectados, algumas aleatoriedades.
+vídeo 8: furto 1 detectado, furto 2 não.
+vídeo 9: 0.5 segundos de furto (errado). Furto detectado.
+vídeo 10: furto detectado.
+vídeo 11: 0.5 segundo de furto (errado). Furto detectado.
+
+
+CONCLUSÃO: este modelo é muito melhor que o anterior, o anterior estava péssimo e só funcionou depois que implementei optimização sem retreinar e foram 
+aqueles os resultados que te mandei (Deodatho), já esse mesmo sem a optimização na inferência funcionou bem o que significa (com base em dados reais e não supondo) que 
+é muito provavel que depois de implementar a optimização esse modelo fique muito bom, o suficiente para apresentar. Caso não, vou retreinar com técnicas por mim 
+já investigadas. E mesmo se o modelo ficar bom após a optimização talvez eu implemente as outras técnicas para apeerfeiçoar porque sendo machine learning: o modelo nunca será 
+perfeito. Os 0.5 segundos de falsos positivos seram provavelmente resolvidos pela suavização temporal da optimização.
+
+Obs.: wey, esqueci de te falar que desde os últimos resultados que te mandei já não estou usando a rede neural ST-GCN, estou usando LSTM. E não usei os nossos vídeos em  
+nenhum treino para poder testar se o modelo generaliza, o que funcionou graças à normalização, mas no final, podemos aumentar os nossos vídeos no treino pra cuiar mais.
