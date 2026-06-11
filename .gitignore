@@ -1,0 +1,10 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+.venv/
+Dataset/
+Lojas_Dataset/
+models/
+yolov8s-pose.pt
+yolov8n-pose.onnx
+yolov8n-pose.pt
+furto.mp4
