@@ -5,10 +5,8 @@ from optimizer import OptimizedDetector
 from load_model import load_model
 from emitter import action
 
+saved_kps = []
 
-# ============================================================
-# VISUALIZAÇÃO SIMPLES
-# ============================================================
 def predict_video(video_path, model, device):
     yolo_pose = YOLO("yolov8s-pose.pt")
     UPPER_BODY_IDX = [0, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -62,6 +60,7 @@ def predict_video(video_path, model, device):
                 if len(results[0].keypoints) > 0:
                     kps = results[0].keypoints.xy.cpu().numpy()[0]
                     kps_display = kps.copy()
+                    saved_kps.append(kps.copy())
                     current_pred, current_conf, current_probs = detector.update(kps)
                 else:
                     kps_display = None
@@ -145,6 +144,7 @@ def predict_video(video_path, model, device):
 
         if not paused:
             frame_count += 1
+    np.save("video.npy", np.array(saved_kps))
 
     cap.release()
     cv2.destroyAllWindows()
@@ -155,5 +155,12 @@ def predict_video(video_path, model, device):
 # ============================================================
 if __name__ == "__main__":
     model, device = load_model()
-    video_teste = "Lojas_Dataset/Furto/Furto (3).mp4"
+    video_teste = "Lojas_Dataset/Normal/Normal (2).mp4"
     predict_video(video_teste, model, device)
+
+'''
+Lojas_Dataset/Normal/Normal (2).mp4  pegou e voltou
+Lojas_Dataset/Normal/Normal (7).mp4
+Lojas_Dataset/Furto/Furto (3).mp4
+Lojas_Dataset/Furto/Furto (10).mp4
+'''

@@ -10,7 +10,7 @@ from emitter import action
 # ============================================================
 # CONFIGURAÇÃO
 # ============================================================
-RTSP_URL        = 'rtsp://admin:12345678deo@192.168.225.4:554/onvif1'
+RTSP_URL        = 'rtsp://admin:12345678deo@192.168.73.4:554/onvif1'
 FPS_TARGET      = 7
 SEQUENCE_LENGTH = 16
 WIDTH, HEIGHT   = 640, 360
@@ -66,10 +66,10 @@ def draw_overlay(frame, current_pred, current_conf, current_probs, buffer_len, l
     else:
         status_text  = f"Classificacao: {current_pred}"
         status_color = COLOR_FURTO if current_pred == "FURTO" else COLOR_NORMAL
-        status_action = 1 if current_pred == "FURTO" else 0
+        #status_action = 1 if current_pred == "FURTO" else 0
 
-        if status_action == 1:
-            action(status_action)
+#        if status_action == 1:
+#            action(status_action)
 
 
     cv2.putText(frame, status_text, (10, 60),
@@ -137,9 +137,12 @@ def main():
         '-vcodec', 'rawvideo', '-'
     ]
     pipe = subprocess.Popen(
-        cmd, stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL, bufsize=10**8
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        bufsize=10**8
     )
+
     frame_size  = WIDTH * HEIGHT * 3
 
     current_pred     = "AGUARDANDO..."
@@ -151,38 +154,45 @@ def main():
     print("CONTROLOS: Q (sair) | R (reset detector)")
 
     while True:
-        raw = pipe.stdout.read(frame_size)
-        if len(raw) != frame_size:
-            break
+        try:
 
-        frame = np.frombuffer(raw, dtype=np.uint8).reshape((HEIGHT, WIDTH, 3)).copy()
+            raw = pipe.stdout.read(frame_size)
+            print(f"RAW {len(raw)} | Frame_Size {frame_size}")
+            if len(raw) != frame_size:
+                break
 
-        results = pose_model(frame, verbose=False)
+            frame = np.frombuffer(raw, dtype=np.uint8).reshape((HEIGHT, WIDTH, 3)).copy()
 
-        if len(results[0].keypoints) > 0:
-            kps = results[0].keypoints.xy.cpu().numpy()[0]
-            last_kps_display = kps.copy()
-            current_pred, current_conf, current_probs = detector.update(kps)
-        else:
-            last_kps_display = None
-            current_pred, current_conf, current_probs = detector.update(np.zeros((17, 2)))
+            results = pose_model(frame, verbose=False)
 
-        if last_kps_display is not None:
-            draw_skeleton(frame, last_kps_display)
+            if len(results[0].keypoints) > 0:
+                kps = results[0].keypoints.xy.cpu().numpy()[0]
+                last_kps_display = kps.copy()
+                current_pred, current_conf, current_probs = detector.update(kps)
+            else:
+                last_kps_display = None
+                current_pred, current_conf, current_probs = detector.update(np.zeros((17, 2)))
 
-        draw_overlay(frame, current_pred, current_conf, current_probs,
-                    len(detector.pose_buffer), len(detector.long_term_buffer),
-                    WIDTH, HEIGHT)
+            if last_kps_display is not None:
+                draw_skeleton(frame, last_kps_display)
 
-        cv2.imshow("Malvo Detecao de Furtos (RTSP)", frame)
+            draw_overlay(frame, current_pred, current_conf, current_probs,
+                        len(detector.pose_buffer), len(detector.long_term_buffer),
+                        WIDTH, HEIGHT)
 
-        key = cv2.waitKey(1) & 0xFF
-        if key == ord('q') or key == 27:
-            break
-        elif key == ord('r'):
-            detector = OptimizedDetector(model, device, sequence_length=SEQUENCE_LENGTH)
-            print("Detector resetado!")
+            cv2.imshow("Malvo Detecao de Furtos (RTSP)", frame)
 
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord('q') or key == 27:
+                break
+            elif key == ord('r'):
+                detector = OptimizedDetector(model, device, sequence_length=SEQUENCE_LENGTH)
+                print("Detector resetado!")
+        except Exception as e:
+            print(e)
+
+    pipe.wait()
+    print(pipe.stderr.read())
     pipe.terminate()
     cv2.destroyAllWindows()
     print(f"Concluído! Última classificação: {current_pred} ({current_conf:.1%})")
