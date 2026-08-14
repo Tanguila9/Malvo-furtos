@@ -6,11 +6,12 @@ from ultralytics import YOLO
 from lstm_model import PoseLSTMWithTorso
 from optimizer import OptimizedDetector
 from emitter import action
+import time
 
 # ============================================================
 # CONFIGURAÇÃO
 # ============================================================
-RTSP_URL        = 'rtsp://admin:12345678deo@192.168.73.4:554/onvif1'
+RTSP_URL        = 'rtsp://admin:12345678deo@192.168.138.4:554/onvif1'
 FPS_TARGET      = 7
 SEQUENCE_LENGTH = 16
 WIDTH, HEIGHT   = 640, 360
@@ -75,20 +76,20 @@ def draw_overlay(frame, current_pred, current_conf, current_probs, buffer_len, l
     cv2.putText(frame, status_text, (10, 60),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.8, status_color, 2)
 
-    if current_pred not in ["COLETANDO", "AGUARDANDO...", "PROCESSANDO"]:
-        conf_text = f"Confianca: {current_conf:.1%}"
-        cv2.putText(frame, conf_text, (10, 90),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
-
-        bar_width  = 200
-        fill_width = int(bar_width * current_conf)
-        cv2.rectangle(frame, (10, 100), (10 + bar_width, 115), (100, 100, 100), -1)
-        cv2.rectangle(frame, (10, 100), (10 + fill_width, 115), status_color, -1)
-        cv2.rectangle(frame, (10, 100), (10 + bar_width, 115), (255, 255, 255), 2)
-
-        prob_text = f"Normal: {current_probs[0]:.1%} | Furto: {current_probs[1]:.1%}"
-        cv2.putText(frame, prob_text, (220, 112),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
+    #if current_pred not in ["COLETANDO", "AGUARDANDO...", "PROCESSANDO"]:
+    #    conf_text = f"Confianca: {current_conf:.1%}"
+    #    cv2.putText(frame, conf_text, (10, 90),
+    #                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+    #
+    #    bar_width  = 200
+    #    fill_width = int(bar_width * current_conf)
+    #    cv2.rectangle(frame, (10, 100), (10 + bar_width, 115), (100, 100, 100), -1)
+    #    cv2.rectangle(frame, (10, 100), (10 + fill_width, 115), status_color, -1)
+    #    cv2.rectangle(frame, (10, 100), (10 + bar_width, 115), (255, 255, 255), 2)
+    #
+    #    prob_text = f"Normal: {current_probs[0]:.1%} | Furto: {current_probs[1]:.1%}"
+    #    cv2.putText(frame, prob_text, (220, 112),
+    #                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
 
     buffer_text = f"Buffer: {buffer_len_val}/16 | LT: {lt_buffer_len}/48"
     cv2.putText(frame, buffer_text, (width - 350, height - 20),
@@ -153,6 +154,8 @@ def main():
     print(f"FPS captura: {FPS_TARGET} | Amostrando a {FPS_TARGET} FPS")
     print("CONTROLOS: Q (sair) | R (reset detector)")
 
+    frame_id = 0
+
     while True:
         try:
 
@@ -162,6 +165,20 @@ def main():
                 break
 
             frame = np.frombuffer(raw, dtype=np.uint8).reshape((HEIGHT, WIDTH, 3)).copy()
+            print(f"frame ID: {frame_id}")
+            print(f"tempo: {time.time():.3f}")
+
+            cv2.putText(
+                frame,
+                f"tempo: {time.time():.3f}",
+                (10, 100),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (255, 255, 0),
+                2
+            )
+
+            frame_id += 1
 
             results = pose_model(frame, verbose=False)
 

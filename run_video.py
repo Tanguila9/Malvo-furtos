@@ -107,8 +107,8 @@ def predict_video(video_path, model, device):
             status_color = COLOR_FURTO if current_pred == "FURTO" else COLOR_NORMAL
             status_action = 1 if current_pred == "FURTO" else 0
 
-            if status_action == 1:
-                action(status_action)
+            #if status_action == 1:
+            #    action(status_action)
 
         cv2.putText(frame, status_text, (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.8, status_color, 2)
 
@@ -155,7 +155,7 @@ def predict_video(video_path, model, device):
 # ============================================================
 if __name__ == "__main__":
     model, device = load_model()
-    video_teste = "Lojas_Dataset/Normal/Normal (2).mp4"
+    video_teste = "furto.mp4"
     predict_video(video_teste, model, device)
 
 '''
@@ -163,4 +163,5 @@ Lojas_Dataset/Normal/Normal (2).mp4  pegou e voltou
 Lojas_Dataset/Normal/Normal (7).mp4
 Lojas_Dataset/Furto/Furto (3).mp4
 Lojas_Dataset/Furto/Furto (10).mp4
+furto.mp4
 '''
